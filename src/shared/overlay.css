@@ -23,20 +23,21 @@
 .sb1-score i{font-style:normal;width:62px;height:58px;display:grid;place-items:center;background:linear-gradient(#ffffff,#dfe3ea);color:#0a0d14;font-family:var(--font-num);font-size:56px;font-weight:800;line-height:1;text-shadow:none}
 .sb1-score i.pop{animation:pop .5s ease}
 @keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.18);background:#fff6c2}100%{transform:scale(1)}}
-/* 아래 줄 가운데 도려낸 부분: 기존 스코어보드(317x100) 각도 그대로 2.019배 확대.
-   기존: 높이 34px, 좌우 각 21px 안쪽으로 → 여기: 높이 69px, 184px → 141px */
+/* 아래 줄 가운데 도려낸 부분: 스타크래프트 미니맵 쪽 게임 타이머 틀과 같은 각도.
+   타이머 틀 실측: 세로 3px 내려갈 때 가로 2px 벌어짐(약 56.3°) → 높이 69px에서 46px 안쪽으로 (184px → 138px).
+   안쪽 검은 칸은 같은 각도로 2px 두께 테두리가 남게 (가로로 2.4px = 2 ÷ sin 56.3°) */
 .sb1-sub{width:100%;display:flex;justify-content:space-between;height:69px}
 .sb1-race{width:184px;height:100%;background:#2a3756}
-.sb1-race.a{padding:0 0 2px 2px;clip-path:polygon(0 0,100% 0,141px 100%,0 100%)}
-.sb1-race.b{padding:0 2px 2px 0;clip-path:polygon(0 0,100% 0,100% 100%,43px 100%)}
+.sb1-race.a{padding:0 0 2px 2px;clip-path:polygon(0 0,100% 0,138px 100%,0 100%)}
+.sb1-race.b{padding:0 2px 2px 0;clip-path:polygon(0 0,100% 0,100% 100%,46px 100%)}
 .sb1-race span{display:grid;place-items:center;height:100%;background:#000;font-family:var(--font-num);font-size:30px;font-weight:800}
 /* 종족최강전: 점수칸 없이 닉네임만 */
 .sb1-main.names{grid-template-columns:1fr 1fr}
 .sb1-main.names .sb1-p.b{border-left:2px solid #2a3756}
 .sb1-race span b{font-weight:800}
 .sb1-race span{gap:10px;grid-auto-flow:column}
-.sb1-race.a span{color:#ff3e4b;padding-right:36px;clip-path:polygon(0 0,calc(100% - 2px) 0,138px 100%,0 100%)}
-.sb1-race.b span{color:#4a83ff;padding-left:36px;clip-path:polygon(2px 0,100% 0,100% 100%,46px 100%)}
+.sb1-race.a span{color:#ff3e4b;padding-right:36px;clip-path:polygon(0 0,179.6px 0,134.9px 100%,0 100%)}
+.sb1-race.b span{color:#4a83ff;padding-left:36px;clip-path:polygon(2.4px 0,100% 0,100% 100%,47.1px 100%)}
 
 /* ---------- 스코어보드 2 (엔트리 표) ---------- */
 .sb2{width:390px;font-family:var(--font-sb);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.55)}

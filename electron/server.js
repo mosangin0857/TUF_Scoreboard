@@ -23,6 +23,35 @@ const ROUTES = {
   '/overlay/2': 'overlay/index.html',
 };
 
+// 프로리그 엔트리 연동: TUF 사이트의 공개 조회(/api/pl/scoreboard)를 대신 받아 조작 화면에 넘긴다.
+// 조작 화면(127.0.0.1)에서 바로 부르면 다른 주소라 막히므로 내장 서버를 거친다. 시험할 때는 TUF_SITE_URL 로 바꿀 수 있다.
+const SITE_URL = (process.env.TUF_SITE_URL || 'https://tufelopl.vercel.app').replace(/\/+$/, '');
+
+async function proxyProleague(date, res) {
+  const send = (code, body) =>
+    res.writeHead(code, { 'content-type': MIME['.json'], 'cache-control': 'no-store' }).end(body);
+  const q = /^\d{4}-\d{2}-\d{2}$/.test(date || '') ? `?date=${date}` : '';
+  try {
+    const r = await fetch(`${SITE_URL}/api/pl/scoreboard${q}`, {
+      headers: { accept: 'application/json' },
+      signal: AbortSignal.timeout(15000),
+    });
+    const text = await r.text();
+    let ok = r.ok;
+    try {
+      JSON.parse(text);
+    } catch {
+      ok = false;
+    }
+    if (ok) return send(200, text);
+    const error =
+      r.status === 404 ? '사이트에 아직 연동 기능이 없습니다. 사이트 업데이트 후 다시 시도하세요.' : `사이트 응답 오류 (${r.status})`;
+    send(502, JSON.stringify({ error }));
+  } catch {
+    send(502, JSON.stringify({ error: '사이트에 연결하지 못했습니다. 인터넷 연결을 확인하세요.' }));
+  }
+}
+
 function startServer({ dataDir, staticDir, port = 7777, tries = 10 }) {
   const root = path.resolve(staticDir);
   const stateFile = path.join(dataDir, 'state.json');
@@ -55,6 +84,10 @@ function startServer({ dataDir, staticDir, port = 7777, tries = 10 }) {
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost');
     const clean = url.pathname.replace(/\/+$/, '') || '/';
+    if (clean === '/api/proleague') {
+      void proxyProleague(url.searchParams.get('date'), res);
+      return;
+    }
     const rel = ROUTES[clean] || decodeURIComponent(clean).replace(/^\/+/, '');
     const file = path.resolve(root, rel);
     if (!file.startsWith(root)) {

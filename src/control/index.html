@@ -147,6 +147,32 @@ button{cursor:pointer}
 .maplist .ops .btn:disabled{opacity:.35;cursor:default}
 .maplist .ops .del:hover{border-color:#7a2a33;background:#3a161b;color:#ff8a95}
 .home-side .status{margin-top:auto}
+/* 프로리그 엔트리 연동 */
+.sync-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.sync-bar .field{width:170px}
+.sync-msg{font-size:13px;color:var(--muted)}
+.sync-msg.err{color:#ff9aa5}
+.sm-list{display:flex;flex-direction:column;gap:10px}
+.smatch{border:1px solid var(--line);border-radius:8px;background:var(--surface-2);padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.sm-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.sm-h .code{font-family:var(--font-num);font-weight:700;font-size:19px;color:var(--accent);letter-spacing:.03em}
+.sm-h .teams{font-weight:700;font-size:15px}
+.sm-h .btn{margin-left:auto}
+.sm-tag{font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.sm-tag.open{border-color:#2b6a4f;color:var(--ok)}
+.sm-tag.wait{border-color:#5a4a1c;color:var(--race-p)}
+.sm-sets{display:grid;grid-template-columns:22px minmax(90px,auto) minmax(0,1fr) 18px minmax(0,1fr);gap:3px 10px;font-size:12px;align-items:center}
+.sm-sets .k{font-family:var(--font-num);font-size:15px;font-weight:700;color:var(--muted);text-align:center}
+.sm-sets .m{color:var(--muted);white-space:nowrap}
+.sm-sets .a{text-align:right;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sm-sets .b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sm-sets .v{color:var(--muted);text-align:center;font-size:11px}
+.sm-sets .w{color:var(--fg)}
+.sm-sets .l{color:var(--muted);font-weight:400}
+.sm-sets .hid{color:var(--muted);font-weight:400;font-style:italic}
+.sync-maps{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;border:1px dashed var(--line);border-radius:8px}
+.sync-maps .list{flex:1 1 260px;min-width:0;font-size:12px;color:var(--muted)}
+table.entry td.tierc select{min-width:74px;padding:0 6px}
 .home-main{padding:26px;display:flex;flex-direction:column;gap:20px;min-width:0}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .mode{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:18px;background:var(--surface-2);display:flex;flex-direction:column;gap:10px;min-height:190px;position:relative;overflow:hidden}
@@ -164,7 +190,7 @@ button{cursor:pointer}
 /* ---------- 패널 A ---------- */
 .pa{display:grid;grid-template-columns:250px minmax(0,1fr) 300px;gap:14px;align-items:start}
 .tbl-wrap{overflow-x:auto;max-width:100%}
-table.entry{width:100%;min-width:640px;border-collapse:collapse}
+table.entry{width:100%;min-width:720px;border-collapse:collapse}
 table.entry td.mapc select{min-width:130px}
 table.entry th{font-size:11px;font-weight:600;color:var(--muted);text-align:left;padding:0 6px 8px;letter-spacing:.04em}
 table.entry td{padding:5px 4px;border-top:1px solid var(--line);vertical-align:middle}
@@ -434,7 +460,7 @@ kbd.big{font-size:14px;padding:1px 7px}
         <div class="home">
           <aside class="home-side">
             <div class="wordmark">TUF<span>SCOREBOARD</span></div>
-            <nav aria-label="앱 메뉴"><button class="nav-i" data-act="hpage" data-page="modes">홈</button><button class="nav-i" data-act="hpage" data-page="maps">맵 관리</button><button class="nav-i" data-act="hpage" data-page="guide">프릭샷 연결 · 설정</button></nav>
+            <nav aria-label="앱 메뉴"><button class="nav-i" data-act="hpage" data-page="modes">홈</button><button class="nav-i" data-act="hpage" data-page="maps">맵 관리</button><button class="nav-i" data-act="hpage" data-page="guide">프릭샷 연결 · 설정</button><button class="nav-i" data-act="hpage" data-page="sync">프로리그 엔트리 연동</button></nav>
             <div class="status" id="home-status"><span class="dot"></span>송출 켜짐</div>
           </aside>
           <div class="home-main" id="hp-modes">
@@ -505,6 +531,20 @@ kbd.big{font-size:14px;padding:1px 7px}
                 <div class="set-row"><span>프로리그 결과 초기화 <span class="muted" style="font-size:12px">(엔트리는 유지)</span></span><button class="btn sm" data-act="confirm" data-do="reset-pl">결과 초기화</button></div>
               </div>
             </div>
+          </div>
+          <div class="home-main" id="hp-sync" hidden>
+            <div style="display:flex;flex-direction:column;gap:4px">
+              <h3 style="font-size:20px">프로리그 엔트리 연동</h3>
+              <p class="muted">TUF 사이트 프로리그 일정에서 그날 경기의 팀 · 세트별 맵 · 티어 · 선수 · 종족을 불러와 경기 엔트리에 채웁니다. <b style="color:var(--fg)">버튼을 누를 때만 한 번 가져오고 저절로 바뀌지 않습니다.</b> CK · 이벤트 프로리그는 지금처럼 경기 엔트리에 직접 입력하세요.</p>
+            </div>
+            <div class="sync-bar">
+              <div class="field"><label for="sync-date">경기 날짜</label><input class="inp" type="date" id="sync-date"></div>
+              <button class="btn primary" data-act="sync-load">경기 불러오기</button>
+              <span class="sync-msg" id="sync-msg" role="status" aria-live="polite"></span>
+            </div>
+            <div class="sm-list" id="sync-list"></div>
+            <div class="sync-maps" id="sync-maps" hidden></div>
+            <p class="muted" style="font-size:12px">선수 이름은 사이트에서 엔트리가 공개된 뒤(보통 경기 날 19:00)에만 나옵니다. 공개 전에 가져오면 팀 · 맵 · 티어만 들어가니, 공개 뒤 한 번 더 불러와 가져오세요. 가져온 뒤에도 경기 엔트리에서 자유롭게 고칠 수 있고, ↶ 되돌리기로 가져오기 전으로 돌아갑니다.</p>
           </div>
         </div>
       </div>
@@ -581,7 +621,7 @@ kbd.big{font-size:14px;padding:1px 7px}
               <div class="card-h"><h3>경기 엔트리</h3><div style="display:flex;gap:6px"><button class="btn sm" data-act="addgame">+ 경기 추가</button><button class="btn sm ghost" data-act="undo">↶ 되돌리기</button><button class="btn sm ghost" data-act="confirm" data-do="reset-pl">결과 초기화</button></div></div>
               <div class="tbl-wrap">
                 <table class="entry">
-                  <thead><tr><th>#</th><th id="th-a">A팀 선수 · 종족</th><th>맵 <button class="btn sm ghost" style="height:20px;padding:0 6px;font-size:11px" data-act="gomaps">관리</button></th><th id="th-b">B팀 선수 · 종족</th><th>결과</th></tr></thead>
+                  <thead><tr><th>#</th><th id="th-a">A팀 선수 · 종족</th><th>맵 <button class="btn sm ghost" style="height:20px;padding:0 6px;font-size:11px" data-act="gomaps">관리</button></th><th>티어</th><th id="th-b">B팀 선수 · 종족</th><th>결과</th></tr></thead>
                   <tbody id="a-rows"></tbody>
                 </table>
               </div>
@@ -627,7 +667,7 @@ kbd.big{font-size:14px;padding:1px 7px}
 const MAPS=[{name:'옥타곤',short:'옥'},{name:'라데온',short:'라'},{name:'폴리포이드',short:'폴'},{name:'녹아웃',short:'녹'},{name:'투혼',short:'투'},{name:'신 개마고원',short:'개'}];
 const shortOf=n=>TUFRender.shortOf(MAPS,n);
 const RACES=['T','Z','P'];
-const blankGame=()=>({a:'',ar:'T',b:'',br:'T',map:'',w:null});
+const blankGame=()=>({a:'',ar:'T',b:'',br:'T',map:'',tier:'',w:null});
 const S={
   title:'', banner:'', bannerOn:false,
   a:{name:'A팀'}, b:{name:'B팀'},
@@ -656,12 +696,12 @@ const score=()=>({a:S.games.filter(g=>g.w==='A').length,b:S.games.filter(g=>g.w=
 const allDone=()=>S.games.every(g=>g.w);
 const g0=()=>S.games[S.cur]||S.games[0];
 
-function snap(){undoStack.push(JSON.stringify({games:S.games,cur:S.cur,a:S.a,b:S.b}));if(undoStack.length>50)undoStack.shift()}
+function snap(){undoStack.push(JSON.stringify({games:S.games,cur:S.cur,a:S.a,b:S.b,title:S.title}));if(undoStack.length>50)undoStack.shift()}
 function undo(){
   const j=undoStack.pop();if(!j){toast('되돌릴 작업이 없습니다');return}
   const o=JSON.parse(j);
   if(o.m==='race'){R.players=o.players;R.log=o.log;R.cur=o.cur;R.need=o.need;R.pos=o.pos||R.pos}
-  else{S.games=o.games;S.cur=o.cur;S.a=o.a;S.b=o.b;buildA()}
+  else{S.games=o.games;S.cur=o.cur;S.a=o.a;S.b=o.b;if(o.title!=null)S.title=o.title;buildA()}
   render();toast('되돌렸습니다')}
 
 function record(i,side){
@@ -857,19 +897,94 @@ function buildMaps(){
   }).join('')||'<li style="display:block;color:var(--muted)">맵이 없습니다. 위에서 추가하세요.</li>';
 }
 function homePage(p){
-  ['modes','maps','guide'].forEach(k=>$('#hp-'+k).hidden=k!==p);
-  $$('.nav-i').forEach((b,idx)=>b.classList.toggle('on',b.dataset.page===p&&idx<3));
+  ['modes','maps','guide','sync'].forEach(k=>$('#hp-'+k).hidden=k!==p);
+  $$('.nav-i').forEach(b=>b.classList.toggle('on',b.dataset.page===p));
   if(p==='maps')buildMaps();
+  if(p==='sync'){const d=$('#sync-date');if(!d.value)d.value=todayStr()}
+}
+
+/* ---------- 프로리그 엔트리 연동 (TUF 사이트) ---------- */
+/* 내장 서버(/api/proleague)가 사이트의 공개 조회를 대신 받아 온다. 누를 때만 가져오고, 가져온 값은 손으로 고친 것과 똑같이 저장된다 */
+let SYNC=null;
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const ST_LABEL={scheduled:'예정',live:'진행 중',done:'종료',postponed:'연기',forfeit:'몰수',canceled:'취소'};
+const hhmm=iso=>{const d=new Date(iso);return isNaN(d)?'':String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const joinNames=ps=>(ps||[]).map(p=>p.name).join(' · ');
+const joinRaces=ps=>(ps||[]).map(p=>p.race).filter(Boolean).join('');
+function syncMsg(t,err){const el=$('#sync-msg');el.textContent=t||'';el.classList.toggle('err',!!err)}
+async function syncLoad(){
+  const date=$('#sync-date').value||todayStr();
+  syncMsg('사이트에서 불러오는 중…');
+  try{
+    const r=await fetch('/api/proleague?date='+encodeURIComponent(date),{cache:'no-store'});
+    const d=await r.json().catch(()=>({error:'응답을 읽지 못했습니다'}));
+    if(!r.ok||d.error)throw new Error(d.error||('오류 '+r.status));
+    SYNC=d;
+    syncMsg(d.matches.length?`${d.season||''} · ${d.date} 경기 ${d.matches.length}개`:`${d.date}에는 프로리그 경기가 없습니다`);
+  }catch(err){
+    SYNC=null;syncMsg(err.message||'불러오지 못했습니다',true);
+  }
+  buildSync();
+}
+function buildSync(){
+  const list=$('#sync-list'),maps=$('#sync-maps');
+  if(!SYNC){list.innerHTML='';maps.hidden=true;return}
+  list.innerHTML=SYNC.matches.map((m,k)=>{
+    const open=m.entriesVisible;
+    const tag=open?'<span class="sm-tag open">엔트리 공개됨</span>':`<span class="sm-tag wait">엔트리 공개 전${m.entryRevealAt?' · '+hhmm(m.entryRevealAt)+' 공개':''}</span>`;
+    const side=(s,x)=>{const ps=s[x];if(!ps.length)return `<span class="${x} hid">${open?'—':'비공개'}</span>`;
+      const cls=s.winner?(s.winner===x.toUpperCase()?'w':'l'):'';return `<span class="${x} ${cls}">${esc(joinNames(ps))} <small class="muted">${esc(joinRaces(ps))}</small></span>`};
+    const sets=m.sets.map(s=>`<span class="k">${s.isAce?'A':s.setNo}</span><span class="m">${esc(s.map||'맵 미정')}${s.tier?' · '+s.tier+'티어':''}${s.format!=='1v1'?' · '+esc(s.format.replace('v',':')):''}</span>${side(s,'a')}<span class="v">vs</span>${side(s,'b')}`).join('');
+    return `<div class="smatch"><div class="sm-h"><span class="code">${esc(m.code)}</span><span class="teams">${esc(m.teamA)} <span class="muted" style="font-weight:400">vs</span> ${esc(m.teamB)}</span><span class="muted" style="font-size:12px">${esc(m.time)} · ${esc(ST_LABEL[m.status]||m.status)}</span>${tag}
+      <button class="btn sm primary" data-act="confirm" data-do="sync-import" data-k="${k}">이 경기 엔트리 가져오기</button></div>
+      <div class="sm-sets">${sets}</div></div>`;
+  }).join('');
+  const missing=SYNC.maps.filter(n=>!MAPS.some(m=>m.name===n));
+  maps.hidden=!SYNC.maps.length;
+  maps.innerHTML=`<div class="list"><b style="color:var(--fg)">${esc(SYNC.season||'')} 맵풀 ${SYNC.maps.length}개</b> · ${SYNC.maps.map(esc).join(', ')}<br>${missing.length?'맵 관리에 없는 맵 '+missing.length+'개':'모두 맵 관리에 있습니다'}</div>
+    <button class="btn sm" data-act="sync-maps-add" ${missing.length?'':'disabled'}>없는 맵만 추가</button>
+    <button class="btn sm" data-act="confirm" data-do="sync-maps-replace">맵 관리를 시즌 맵풀로 바꾸기</button>`;
+}
+/* 맵 관리에 없는 맵을 뒤에 더한다. 약칭은 첫 글자 (맵 관리에서 고칠 수 있음) */
+function addMaps(names){
+  let n=0;
+  names.forEach(x=>{const nm=String(x||'').trim();if(nm&&!MAPS.some(m=>m.name===nm)){MAPS.push({name:nm,short:nm.charAt(0)});n++}});
+  return n;
+}
+/* 시즌 맵풀 순서로 바꾸되, 같은 이름은 지금 약칭을 그대로 쓴다 */
+function replaceMaps(names){
+  const old=new Map(MAPS.map(m=>[m.name,m.short]));
+  MAPS.splice(0,MAPS.length,...names.map(n=>({name:n,short:old.get(n)||n.charAt(0)})));
+}
+function importMatch(k){
+  const m=SYNC&&SYNC.matches[k];if(!m)return;
+  snap();
+  S.a={name:m.teamA};S.b={name:m.teamB};
+  S.title=`[${m.code}] ${m.teamA} vs ${m.teamB}`;
+  S.games=m.sets.map(s=>({
+    a:joinNames(s.a),ar:joinRaces(s.a),b:joinNames(s.b),br:joinRaces(s.b),
+    map:s.map||'',tier:s.tier?String(s.tier):'',w:s.winner==='A'||s.winner==='B'?s.winner:null
+  }));
+  const nx=S.games.findIndex(g=>!g.w);S.cur=nx>=0?nx:0;
+  addMaps(SYNC.maps.concat(m.sets.map(s=>s.map)));
+  buildA();render();buildSync();
+  toast(`${m.code} 엔트리를 가져왔습니다${m.entriesVisible?'':' (공개 전이라 선수는 비어 있음)'}`);
+  showTab('pa');
 }
 
 /* ---------- 안 A ---------- */
-const raceSel=(i,f,v,lab)=>`<select class="inp" id="g${i}-${f}" data-i="${i}" data-f="${f}" aria-label="${lab}">${RACES.map(r=>`<option ${r===v?'selected':''}>${r}</option>`).join('')}</select>`;
+/* 연동으로 들어온 팀플 종족('PZ')이나 랜덤('R') · 빈 값도 그대로 보이게 목록에 더한다 */
+const raceSel=(i,f,v,lab)=>{
+  const list=RACES.includes(v)?RACES:[v,...RACES];
+  return `<select class="inp" id="g${i}-${f}" data-i="${i}" data-f="${f}" aria-label="${lab}">${list.map(r=>`<option value="${esc(r)}" ${r===v?'selected':''}>${esc(r||'–')}</option>`).join('')}</select>`;
+};
 function buildA(){
   $('#a-rows').innerHTML=S.games.map((g,i)=>`
     <tr data-i="${i}">
       <td><button class="no-btn" data-act="cur" data-i="${i}" aria-label="${i+1}경기를 현재 경기로">${i+1}</button></td>
       <td><div class="pl"><input class="inp" id="g${i}-a" data-i="${i}" data-f="a" value="${esc(g.a)}" aria-label="${i+1}경기 A팀 선수">${raceSel(i,'ar',g.ar,(i+1)+'경기 A팀 종족')}</div></td>
       <td class="mapc"><select class="inp" id="g${i}-map" data-i="${i}" data-f="map" aria-label="${i+1}경기 맵">${mapOptions(g.map)}</select></td>
+      <td class="tierc"><select class="inp" id="g${i}-tier" data-i="${i}" data-f="tier" aria-label="${i+1}경기 티어" title="스코어보드 1 맵 옆에 표시">${['','1','2','3','4'].map(t=>`<option value="${t}" ${String(g.tier||'')===t?'selected':''}>${t?t+'티어':'–'}</option>`).join('')}</select></td>
       <td><div class="pl"><input class="inp" id="g${i}-b" data-i="${i}" data-f="b" value="${esc(g.b)}" aria-label="${i+1}경기 B팀 선수">${raceSel(i,'br',g.br,(i+1)+'경기 B팀 종족')}</div></td>
       <td><div class="res"><button data-act="win" data-i="${i}" data-side="A">A승</button><button data-act="win" data-i="${i}" data-side="" aria-label="결과 지우기">–</button><button data-act="win" data-i="${i}" data-side="B">B승</button></div></td>
     </tr>`).join('');
@@ -979,12 +1094,16 @@ document.addEventListener('click',e=>{
       b.classList.remove('armed');
       if(b.dataset.do==='reset-race'){rSnap();R.players.forEach(p=>{p.out=false;p.k=0});R.log=[];R.cur={L:null,R:null,map:''};R.need=null;render();toast('종족최강전을 새로 시작합니다')}
       if(b.dataset.do==='reset-pl'){snap();S.games.forEach(g=>g.w=null);S.cur=0;buildA();render();toast('프로리그 결과를 초기화했습니다')}
+      if(b.dataset.do==='sync-import')importMatch(+b.dataset.k);
+      if(b.dataset.do==='sync-maps-replace'&&SYNC){replaceMaps(SYNC.maps);buildA();render();buildSync();toast('맵 관리를 '+(SYNC.season||'시즌')+' 맵풀로 바꿨습니다')}
       break}
+    case 'sync-load':syncLoad();break;
+    case 'sync-maps-add':{if(!SYNC)break;const n=addMaps(SYNC.maps);buildA();render();buildSync();toast(n?'맵 '+n+'개를 추가했습니다':'추가할 맵이 없습니다');break}
     case 'hpage':homePage(b.dataset.page);break;
     case 'gomaps':showTab('home');homePage('maps');break;
     case 'mapmv':{const k=+b.dataset.mi,j=k+ +b.dataset.d;if(j<0||j>=MAPS.length)break;[MAPS[k],MAPS[j]]=[MAPS[j],MAPS[k]];buildMaps();buildA();sync();break}
     case 'mapdel':{const k=+b.dataset.mi,m=MAPS.splice(k,1)[0];buildA();render();toast(m.name+' 삭제됨');break}
-    case 'addgame':{const l=S.games[S.games.length-1]||{};S.games.push({a:l.a||'',ar:l.ar||'T',b:l.b||'',br:l.br||'Z',map:MAPS[0]?MAPS[0].name:'',w:null});buildA();render();break}
+    case 'addgame':{const l=S.games[S.games.length-1]||{};S.games.push({a:l.a||'',ar:l.ar||'T',b:l.b||'',br:l.br||'Z',map:MAPS[0]?MAPS[0].name:'',tier:'',w:null});buildA();render();break}
     case 'swap':{snap();[S.a,S.b]=[S.b,S.a];S.games.forEach(g=>{[g.a,g.b]=[g.b,g.a];[g.ar,g.br]=[g.br,g.ar];g.w=g.w==='A'?'B':g.w==='B'?'A':null});buildA();render();toast('좌우를 바꿨습니다');break}
     case 'toggle':S['show'+b.dataset.n]=!S['show'+b.dataset.n];render();break;
     case 'copy':{

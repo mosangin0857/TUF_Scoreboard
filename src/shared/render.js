@@ -6,6 +6,12 @@
   const esc = (s) =>
     String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+  // 팀플 세트처럼 이름이 길면(예: 'Enel · rOsEmAry') 칸에서 잘리지 않게 글자를 줄인다. fit = 기본 크기로 들어가는 글자 수
+  const shrink = (name, base, fit) => {
+    const n = String(name || '').length;
+    return n > fit ? ` style="font-size:${Math.max(12, Math.floor((base * fit) / n))}px"` : '';
+  };
+
   function shortOf(maps, name) {
     const m = (maps || []).find((x) => x.name === name);
     return m && m.short ? m.short : String(name || '').trim().charAt(0);
@@ -30,11 +36,11 @@
     const sb1 = `
     <div class="sb1-banner ${S.bannerOn && S.banner ? '' : 'off'}">${esc(S.banner || '·')}</div>
     <div class="sb1-box">
-      <div class="sb1-set"><b>SET ${S.cur + 1}</b><span>${esc(g.map)}</span></div>
+      <div class="sb1-set"><b>SET ${S.cur + 1}</b><span>${esc(g.map)}${g.tier ? ` (${esc(g.tier)}티어)` : ''}</span></div>
       <div class="sb1-main">
-        <div class="sb1-p a">${esc(g.a)}</div>
+        <div class="sb1-p a"${shrink(g.a, 27, 14)}>${esc(g.a)}</div>
         <div class="sb1-score"><i class="${pop1 ? 'pop' : ''}">${sa}</i><i class="${pop2 ? 'pop' : ''}">${sb}</i></div>
-        <div class="sb1-p b">${esc(g.b)}</div>
+        <div class="sb1-p b"${shrink(g.b, 27, 14)}>${esc(g.b)}</div>
       </div>
     </div>
     <div class="sb1-sub">
@@ -46,7 +52,7 @@
       .map((x, i) => {
         const cl = (side) => (!x.w ? 'n-pend' : x.w === side ? 'n-' + (side === 'A' ? x.ar : x.br) : 'n-lose');
         const cur = i === S.cur && !allDone;
-        return `<div class="sb2-row ${cur ? 'cur' : ''}"><div class="sb2-no">${i + 1}</div><div class="${cl('A')}">${esc(x.a)}</div><div class="sb2-map">${esc(shortOf(st.maps, x.map))}</div><div class="${cl('B')}">${esc(x.b)}</div></div>`;
+        return `<div class="sb2-row ${cur ? 'cur' : ''}"><div class="sb2-no">${i + 1}</div><div class="${cl('A')}"${shrink(x.a, 24, 10)}>${esc(x.a)}</div><div class="sb2-map">${esc(shortOf(st.maps, x.map))}</div><div class="${cl('B')}"${shrink(x.b, 24, 10)}>${esc(x.b)}</div></div>`;
       })
       .join('');
     const sb2 = `
