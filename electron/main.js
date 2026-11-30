@@ -18,6 +18,8 @@ let server = null;
 let quitting = false;
 let normalBounds = null;
 let updateStatus = { state: 'idle' };
+// 새 버전이 있다고 확인된 버전 번호. 있으면 조작 화면이 업데이트 전까지 잠긴다 (받는 중 오류 · 다시 확인 중에도 유지)
+let pendingVersion = null;
 
 if (!app.requestSingleInstanceLock()) {
   // 이미 실행 중이면 두 번째 실행은 기존 창만 띄우고 끝낸다 (포트 충돌 방지)
@@ -126,20 +128,35 @@ function checkForUpdates() {
     sendUpdate({ state: 'dev' });
     return;
   }
-  autoUpdater.checkForUpdates().catch((err) => sendUpdate({ state: 'error', message: String(err.message || err) }));
+  // 이미 다 받아 둔 상태면 다시 확인하지 않는다 (설치 버튼이 사라지지 않게)
+  if (updateStatus.state === 'ready') return;
+  autoUpdater.checkForUpdates().catch((err) => sendError(err));
+}
+
+function sendError(err) {
+  sendUpdate({ state: 'error', version: pendingVersion || undefined, message: String((err && err.message) || err) });
 }
 
 function setupUpdater() {
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
-  autoUpdater.on('checking-for-update', () => sendUpdate({ state: 'checking' }));
-  autoUpdater.on('update-available', (info) => sendUpdate({ state: 'downloading', version: info.version, percent: 0 }));
-  autoUpdater.on('update-not-available', () => sendUpdate({ state: 'latest' }));
+  autoUpdater.on('checking-for-update', () => sendUpdate({ state: 'checking', version: pendingVersion || undefined }));
+  autoUpdater.on('update-available', (info) => {
+    pendingVersion = info.version;
+    sendUpdate({ state: 'downloading', version: info.version, percent: 0 });
+  });
+  autoUpdater.on('update-not-available', () => {
+    pendingVersion = null;
+    sendUpdate({ state: 'latest' });
+  });
   autoUpdater.on('download-progress', (p) =>
-    sendUpdate({ state: 'downloading', version: updateStatus.version, percent: Math.round(p.percent) })
+    sendUpdate({ state: 'downloading', version: pendingVersion, percent: Math.round(p.percent) })
   );
-  autoUpdater.on('update-downloaded', (info) => sendUpdate({ state: 'ready', version: info.version }));
-  autoUpdater.on('error', (err) => sendUpdate({ state: 'error', message: String((err && err.message) || err) }));
+  autoUpdater.on('update-downloaded', (info) => {
+    pendingVersion = info.version;
+    sendUpdate({ state: 'ready', version: info.version });
+  });
+  autoUpdater.on('error', sendError);
   checkForUpdates();
   setInterval(checkForUpdates, UPDATE_INTERVAL_MS);
 }
